@@ -2,7 +2,7 @@
 
 **A\* vs BFS in a real-looking college building.** A fire breaks out during a lecture. Teachers plan the escape route with an AI search algorithm, students act on what they can actually see, and you watch, in 3D, how the choice of algorithm decides who walks past the flames.
 
-![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB) ![No installs](https://img.shields.io/badge/dependencies-none-2EE071) ![Runs offline](https://img.shields.io/badge/runs-offline-2EE071) ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
+![AI in Python](https://img.shields.io/badge/AI-Python-3776AB) ![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB) ![No installs](https://img.shields.io/badge/dependencies-none-2EE071) ![Runs offline](https://img.shields.io/badge/runs-offline-2EE071) ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 
 ![Floor-plan view during an evacuation](docs/img/floorplan.png)
 
@@ -13,7 +13,7 @@
 
 ## Quick start
 
-You only need **Python 3.9 or newer**. Nothing to install, no internet needed.
+You only need **Python 3.9 or newer**. Nothing to install, no internet needed. The AI runs in Python, and the browser only draws what Python decides.
 
 | Windows | macOS / Linux |
 |---|---|
@@ -37,6 +37,28 @@ python safeexit.py --no-browser     # don't open the browser automatically
 6. **Results.** Press *Now try BFS* (or A\*) and compare the two runs side by side.
 
 ![Inside classroom E-510](docs/img/classroom.png)
+
+## Architecture: the AI is in Python
+
+```
+ Browser (web/js/app.js, Three.js)             Python (safeexit_ai/)
+ ─────────────────────────────────            ──────────────────────────────────────────
+ story, 3D building, people, panels   ──►     /api/alarm  fire model sets up the fire
+                                       ──►     /api/start  teachers plan, minds reset
+ every 0.3 s:  POST /api/tick         ──►     sim.step(): fire + smoke spread,
+                                               every agent perceives → plans (A*/BFS) → acts,
+ draws the reply (positions, fire,    ◄──      one-person-per-cell movement and queues
+ smoke, speech, live decisions)
+```
+
+| Python module | What it does |
+|---|---|
+| `safeexit_ai/grid.py` | the building: 40 × 24 grid, walls, doors, exits, furniture, rooms, seats |
+| `safeexit_ai/fire.py` | fire spread and smoke diffusion (seeded, reproducible), distance to fire |
+| `safeexit_ai/search.py` | **A\*** and **BFS** on a person's own partial knowledge, plus a binary heap |
+| `safeexit_ai/sim.py` | the agents (perceive → plan → act), teachers, marshals, panic, crowding, stats |
+| `safeexit_ai/server.py` | a small JSON API and web server (standard library only) |
+| `safeexit_ai/config.py` | every tunable number (vision, cost weights, seeds) in one place |
 
 ## Where is the AI?
 
@@ -91,6 +113,22 @@ Both algorithms get everyone out. **A\*** takes a slightly longer path but keeps
 
 ![Evacuation plan panel](docs/img/evacuation-plan.png)
 
+## Testing
+
+```
+python -m unittest discover -s tests -v     # 8 tests: random generator, building, search, full evacuations
+python tools/check_sim.py                   # results table for every scenario and algorithm
+```
+
+| Scenario | A\* time | A\* near fire | BFS time | BFS near fire |
+|---|---|---|---|---|
+| Lab next door (default) | 14.7 s | 4 | 15.3 s | 28 |
+| By the West stairs | 23.1 s | 0 | 24.9 s | 11 |
+| Inside your classroom | 17.4 s | 3 | 13.2 s | 3 |
+| Lab across the corridor | 17.1 s | 3 | 16.5 s | 3 |
+
+All 86 people escape in every run, nobody steps onto a burning cell, and each run is deterministic.
+
 ## Assumptions and limitations
 
 This is a **search-algorithm demonstration, not a certified safety tool**.
@@ -123,12 +161,24 @@ Multiple floors and staircases, door-capacity models calibrated with real drill 
 
 ```
 SafeExit/
-├── safeexit.py          launcher: local web server (standard library only) + opens the browser
+├── safeexit.py          launcher: starts the Python AI server and opens the browser
 ├── run_windows.bat      double-click to run on Windows
 ├── run_mac_linux.sh     run on macOS / Linux
+├── safeexit_ai/         THE AI (Python, standard library only)
+│   ├── config.py        tunable numbers: vision, A* cost weights, seeds
+│   ├── rng.py           seeded random numbers (reproducible runs)
+│   ├── grid.py          building layout, rooms, doors, exits, seats, posted routes
+│   ├── fire.py          fire spread + smoke diffusion + distance-to-fire
+│   ├── search.py        A* and BFS on partial knowledge, binary heap
+│   ├── sim.py           agents, teachers, marshals, panic, queues, statistics
+│   └── server.py        JSON API + static web server
 ├── web/
-│   ├── index.html       the simulator: building, agents, A* / BFS, fire and smoke model, 3D story mode
+│   ├── index.html       page layout and panels
+│   ├── js/app.js        3D renderer and story mode (draws what Python sends)
+│   ├── css/style.css    styles
 │   └── lib/             Three.js r147 + OrbitControls, Inter font (bundled for offline use)
+├── tests/test_ai.py     unit + simulation tests (python -m unittest discover -s tests -v)
+├── tools/check_sim.py   runs all 8 scenario × algorithm combinations and prints a results table
 └── docs/img/            screenshots used in this README
 ```
 

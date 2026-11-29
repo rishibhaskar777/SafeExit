@@ -363,6 +363,8 @@ Built for **CA205B – AI and Its Applications** (CA-2 Project Exhibition, 01 De
 |---|---|---|
 | **Nitin Mittal** | 202501100200231 | B.Tech CSE, Section D |
 | **Rishi Bhaskar** | 202501100200268 | B.Tech CSE, Section D |
+| **Rishabh Singh** | 202501100200267 | B.Tech CSE |
+| **Yash** | 2026D00211C01006 | B.Tech CSE |
 
 ## License
 

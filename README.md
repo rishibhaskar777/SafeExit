@@ -1,195 +1,368 @@
-# SafeExit 🔥🚪 — AI Fire-Evacuation Simulator
+<div align="center">
 
-**A\* vs BFS in a real-looking college building.** A fire breaks out during a lecture. Teachers plan the escape route with an AI search algorithm, students act on what they can actually see, and you watch, in 3D, how the choice of algorithm decides who walks past the flames.
+# SafeExit
 
-![AI in Python](https://img.shields.io/badge/AI-Python-3776AB) ![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB) ![No installs](https://img.shields.io/badge/dependencies-none-2EE071) ![Runs offline](https://img.shields.io/badge/runs-offline-2EE071) ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
+### A\* vs BFS fire evacuation, simulated with 86 autonomous agents
 
-![Floor-plan view during an evacuation](docs/img/floorplan.png)
+A fire breaks out during a lecture on the 5th floor of a college block. Teachers plan the escape route with a search algorithm, students act only on what they can see and hear, and a 3D view shows how the choice of algorithm decides who walks past the flames.
 
-> Project for **CA205B – AI and Its Applications** (CA-2 Project Exhibition, 01 Dec 2026) · **KIET Group of Institutions**
-> **Nitin Mittal** (202501100200231) · **Rishi Bhaskar** (202501100200268) · B.Tech CSE, Section D
+![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white)
+![AI engine](https://img.shields.io/badge/AI%20engine-pure%20Python-3776AB)
+![Dependencies](https://img.shields.io/badge/dependencies-none-2EA44F)
+![Offline](https://img.shields.io/badge/runs-offline-2EA44F)
+![Tests](https://img.shields.io/badge/tests-8%20passing-2EA44F)
+![Three.js](https://img.shields.io/badge/3D-Three.js%20r147-000000?logo=three.js)
+![License](https://img.shields.io/badge/license-MIT-blue)
+
+<img src="docs/img/evacuation.gif" alt="The same fire, evacuated with A* (left) and BFS (right)" width="100%">
+
+<sub>The same building, fire and people. The <b>only</b> difference is the planner. Under BFS, a queue of students forms along the burning lab wall (30 people come near the fire). Under A\*, they route around it.</sub>
+
+</div>
+
+---
+
+## Contents
+
+1. [Quick start](#quick-start)
+2. [What you will see](#what-you-will-see)
+3. [The problem as an AI problem](#the-problem-as-an-ai-problem)
+4. [BFS vs A\*, explained](#bfs-vs-a-explained)
+5. [The agents](#the-agents)
+6. [The environment: building, fire and smoke](#the-environment-building-fire-and-smoke)
+7. [Architecture](#architecture)
+8. [Results](#results)
+9. [Testing and reproducibility](#testing-and-reproducibility)
+10. [Configuration](#configuration)
+11. [Project structure](#project-structure)
+12. [Assumptions and limitations](#assumptions-and-limitations)
+13. [Team](#team)
 
 ---
 
 ## Quick start
 
-You only need **Python 3.9 or newer**. Nothing to install, no internet needed. The AI runs in Python, and the browser only draws what Python decides.
+Requirements: **Python 3.9 or newer**. No `pip install`, no internet. Everything, including Three.js and the font, ships in the repository.
 
-| Windows | macOS / Linux |
+```bash
+git clone https://github.com/rishibhaskar777/SafeExit.git
+cd SafeExit
+python safeexit.py            # Windows: you can also double-click run_windows.bat
+```
+
+The AI server starts and your browser opens at **http://localhost:8765** (the next free port is used if 8765 is busy). Chrome or Edge on a laptop or desktop gives the best result.
+
+| Option | Effect |
 |---|---|
-| Double-click **`run_windows.bat`** | `python3 safeexit.py` |
-| or `python safeexit.py` | or `./run_mac_linux.sh` |
+| `--port 9000` | use a specific port |
+| `--no-browser` | start the server without opening a browser |
 
-The simulator opens at **http://localhost:8765** (the next free port if 8765 is busy). Use Chrome or Edge on a laptop for the best experience.
+---
 
-```
-python safeexit.py --port 9000      # choose a port
-python safeexit.py --no-browser     # don't open the browser automatically
-```
+## What you will see
 
-## The story (60-second demo)
-
-1. **Pick where the fire starts:** the lab next door (default), by the West stairs, inside your classroom, or across the corridor.
-2. **10:42 AM, Room E-510.** A lecture on search algorithms is in progress: students on laptops, the teacher at the board.
-3. **The alarm rings.** The screen shows which room is on fire, and the teacher says *"Stay calm! Don't panic. I will lead you out."*
-4. **Pick a student, then choose how the teachers plan the route:** **A\*** or **BFS**. Hover a card to see how it decides.
-5. **Floor-plan view.** Teachers walk out first and point the way from the corridor, and staff marshals direct people at junctions. Students follow, queue at doors and sometimes panic.
-6. **Results.** Press *Now try BFS* (or A\*) and compare the two runs side by side.
-
-![Inside classroom E-510](docs/img/classroom.png)
-
-## Architecture: the AI is in Python
-
-```
- Browser (web/js/app.js, Three.js)             Python (safeexit_ai/)
- ─────────────────────────────────            ──────────────────────────────────────────
- story, 3D building, people, panels   ──►     /api/alarm  fire model sets up the fire
-                                       ──►     /api/start  teachers plan, minds reset
- every 0.3 s:  POST /api/tick         ──►     sim.step(): fire + smoke spread,
-                                               every agent perceives → plans (A*/BFS) → acts,
- draws the reply (positions, fire,    ◄──      one-person-per-cell movement and queues
- smoke, speech, live decisions)
-```
-
-| Python module | What it does |
-|---|---|
-| `safeexit_ai/grid.py` | the building: 40 × 24 grid, walls, doors, exits, furniture, rooms, seats |
-| `safeexit_ai/fire.py` | fire spread and smoke diffusion (seeded, reproducible), distance to fire |
-| `safeexit_ai/search.py` | **A\*** and **BFS** on a person's own partial knowledge, plus a binary heap |
-| `safeexit_ai/sim.py` | the agents (perceive → plan → act), teachers, marshals, panic, crowding, stats |
-| `safeexit_ai/server.py` | a small JSON API and web server (standard library only) |
-| `safeexit_ai/config.py` | every tunable number (vision, cost weights, seeds) in one place |
-
-## Where is the AI?
-
-Every person is a **goal-based agent** that runs a **Perceive → Plan → Act → Re-plan** loop every 0.3 s.
+The simulator runs as a short story. It takes about one minute from the alarm to the results.
 
 | | |
 |---|---|
-| **Performance** | get out quickly, never step on fire, stay away from flames and smoke |
-| **Environment** | 40 × 24 grid of a building floor (≈0.9 m per cell), 4 classrooms, 1 faculty room, 3 stairways, spreading fire and smoke |
-| **Actuators** | move one cell (up, down, left, right) or wait |
-| **Sensors** | the evacuation map on the classroom wall, the PA announcement ("Fire in E-511"), and anything within **6 steps** of where they stand (partial observability) |
+| ![Title screen](docs/img/01-title.png) | **1. Choose the fire.** It can start in the lab next door (default), by the West stairs, inside your own classroom, or in the lab across the corridor. |
+| ![Lecture in E-510](docs/img/classroom.png) | **2. 10:42 AM, Room E-510.** A lecture on search algorithms is in progress. Students work on laptops and the teacher is at the board. |
+| ![Alarm](docs/img/02-alarm.png) | **3. The alarm.** The strobes flash, the PA announces where the fire is, and the teacher says *"Stay calm, don't panic, follow me."* |
+| ![Choose the algorithm](docs/img/03-choose.png) | **4. Pick a student, then pick the planner.** All teachers and marshals will plan with **A\*** or **BFS**. Hover a card to see how each one decides. |
+| ![Evacuation](docs/img/04-evacuating.png) | **5. The evacuation.** The camera rises into a floor-plan view. Teachers lead their classes, marshals point the way at junctions, queues form at doors, and smoke slows people down. Click anyone to see what they know and why they moved. |
+| ![Results](docs/img/results.png) | **6. Results.** Time to clear the floor, steps taken through smoke, and people who came near the fire, with A\* and BFS side by side. Then replay with the other algorithm. |
 
-**Teachers** plan their class's route with the chosen algorithm, go out first, and stand in the corridor pointing the way. They also help students who froze, and leave last. **Staff marshals** do the same at corridor junctions. Anyone who sees new fire or thick smoke on their route **re-plans**.
+Every classroom has a readable **evacuation plan** next to its door. It shows a main route, an alternative route and "You are here". People use it to plan, just like in a real building. There are no magic arrows.
 
-### A\* search: the safest route
+<p align="center"><img src="docs/img/evacuation-plan.png" width="80%" alt="Evacuation plan of E-510"></p>
 
-`f(n) = g(n) + h(n)`
+---
 
-- **g(n)**, the cost so far: every step costs 1, plus **2 · (5 − d)²** when the step is within 4 cells of fire someone knows about, plus **6 × smoke** on cells they can see, plus **3** for a cell they can see is occupied.
-- **h(n)**, the Manhattan distance to the exit. It never overestimates the real cost, so it is **admissible** and A\* returns the cheapest path.
+## The problem as an AI problem
 
-### BFS: the shortest route
+Each of the 86 people is a **goal-based agent** in a **partially observable, dynamic, multi-agent** environment.
 
-BFS explores level by level and returns the route with the **fewest steps**. Every step counts the same, so it avoids a cell only if it is burning. It happily walks people right next to the flames.
+| PEAS | |
+|---|---|
+| **Performance** | Leave the building quickly, never step on fire, and keep away from flames and smoke. |
+| **Environment** | A 40 × 24 grid of floor 5 (about 0.9 m per cell) with 4 classrooms, 2 labs, a faculty room, corridors, 3 stairways, spreading fire and drifting smoke. |
+| **Actuators** | Move one cell (left, right, up or down), wait, speak, or point the way. |
+| **Sensors** | The evacuation plan on the wall, the PA announcement ("fire in E-511"), and anything within **6 walkable steps** of where they stand. |
 
-### Human behaviour
-
-Not everyone listens. About 20 % follow the crowd, 8 % head for "their usual stairs", and 10 % freeze until a teacher reaches them or the flames get close. Only one person fits in a cell, so **queues form at doors**.
-
-## Results (default scenario: fire in the lab next door, 86 people)
-
-| | **A\*** | **BFS** |
+| Property | Value | Why it matters |
 |---|---|---|
-| Everyone out | ✅ 86 / 86 | ✅ 86 / 86 |
-| Students led past the fire | **0** of 76 | **23** of 76 |
-| People within 2 m of the fire | **4** | **28** |
-| Steps taken through smoke | **18** | **77** |
+| Observability | **Partial** | No one sees the whole fire. Plans are built from a private *belief map* and rebuilt when it changes. |
+| Dynamics | **Dynamic** | Fire and smoke grow while people move, so a route that was safe can become unsafe. |
+| Agents | **Multi-agent** | One person per cell causes queues at doors and makes crowding a planning cost. |
+| Determinism | **Stochastic, seeded** | Fire spread is random, but seeded, so every run can be reproduced exactly. |
 
-Both algorithms get everyone out. **A\*** takes a slightly longer path but keeps people away from danger, while **BFS** takes the shortest path straight past the fire. Every run is deterministic: the same scenario and algorithm always give the same result.
+**State space:** each walkable cell is a node and each move to a neighbouring cell is an edge. That gives 593 walkable nodes. Searches re-run whenever an agent's beliefs change.
 
-![Results comparison](docs/img/results.png)
+---
 
-## Features
+## BFS vs A\*, explained
 
-- 4 fire scenarios, including a fire inside your own classroom.
-- 86 people, each with a unique look. Boys and girls are distinct, and every class has a different teacher.
-- Teachers' speech bubbles, staff marshals, roll call at the assembly points.
-- Static green **EXIT** signs in the corridors, and an **evacuation plan** (with "You are here") in every classroom and in a full-screen panel.
-- A live decisions feed, plus a *Watching* card that explains what the selected person knows and why they chose their move.
-- An in-app **Assumptions** panel that states every simplification honestly.
-- Smoke that slows people down, queues at doors, and spreading fire.
+Both algorithms search the same graph from the same start cell, using the same belief map. They differ only in **what counts as a good path**.
 
-![Evacuation plan panel](docs/img/evacuation-plan.png)
+![A* vs BFS on the same start and fire](docs/img/astar-vs-bfs.png)
 
-## Testing
+<sub>Generated by <code>tools/make_figures.py</code> from the real engine. The shaded cells are the cells each algorithm explored before it found its answer.</sub>
 
+### BFS: breadth-first search (uninformed)
+
+BFS expands the frontier one ring at a time, using a FIFO queue. The first time it reaches an exit, it has found the route with the **fewest steps**.
+
+```text
+BFS(start):
+    queue ← [start];  seen ← {start}
+    while queue not empty:
+        c ← queue.pop_front()
+        if c is an exit: return path to c
+        for n in neighbours(c):                  # left, right, up, down
+            if n walkable and n not known-burning and n not in seen:
+                seen.add(n);  parent[n] ← c;  queue.push_back(n)
 ```
-python -m unittest discover -s tests -v     # 8 tests: random generator, building, search, full evacuations
-python tools/check_sim.py                   # results table for every scenario and algorithm
+
+- **Complete:** yes. **Optimal:** in number of steps.
+- **Time and memory:** O(V + E). Here it explores about 120 to 190 cells per search.
+- **Blind spot:** every step costs 1. A cell right next to the flames looks exactly like a cell 20 m away. BFS only avoids cells it *knows are burning*, so it happily routes people along a burning wall.
+
+### A\* search (informed)
+
+A\* always expands the node with the smallest
+
+> **f(n) = g(n) + h(n)**
+
+where **g(n)** is the real cost from the start to *n*, and **h(n)** is an estimate of the cost from *n* to the exit.
+
+**The step cost** (`safeexit_ai/search.py → astar_known`) is what makes A\* fire-aware. Entering cell *n* costs
+
+```text
+cost(n) = 1                                   one step
+        + 2 · (5 − d)²     if d ≤ 4            d = distance to the nearest KNOWN fire
+        + 6 · smoke(n)     if n is visible     smoke level 0..1
+        + 3                if n is visible and someone else is standing on it
 ```
 
-| Scenario | A\* time | A\* near fire | BFS time | BFS near fire |
-|---|---|---|---|---|
-| Lab next door (default) | 14.7 s | 4 | 15.3 s | 28 |
-| By the West stairs | 23.1 s | 0 | 24.9 s | 11 |
-| Inside your classroom | 17.4 s | 3 | 13.2 s | 3 |
-| Lab across the corridor | 17.1 s | 3 | 16.5 s | 3 |
+| Distance to fire *d* | 0 (burning) | 1 | 2 | 3 | 4 | ≥ 5 |
+|---|---|---|---|---|---|---|
+| Cost to enter the cell | blocked | 33 | 19 | 9 | 3 | **1** |
 
-All 86 people escape in every run, nobody steps onto a burning cell, and each run is deterministic.
+The penalty grows **quadratically** as you get closer. A\* will gladly take a few extra steps to avoid passing right beside the fire. If there is no other way, it still takes the risky route instead of giving up.
 
-## Assumptions and limitations
+**The heuristic** is the Manhattan distance to the nearest cell of the target exit:
 
-This is a **search-algorithm demonstration, not a certified safety tool**.
+> h(n) = |x<sub>n</sub> − x<sub>exit</sub>| + |y<sub>n</sub> − y<sub>exit</sub>|
 
-- The floor is a grid of ≈0.9 m cells, and one step takes 0.3 s.
-- Fire spreads with a simple probability model, and smoke diffuses between neighbouring cells. Neither is real fire physics.
-- There is no crowd-crush physics: only one person fits in a cell, and the person closest to their exit moves first.
-- The behaviour percentages (panic, crowd-following, freezing) are illustrative, not measured.
-- Only the planner changes between runs. The building, fire, people and random seed stay identical.
+Every step costs **at least 1** and people move in 4 directions, so *h* never overestimates the true remaining cost. It is **admissible** (and consistent), so A\* returns the **cheapest** path under the cost above. The heuristic also points the search at the exit, so A\* explores fewer cells than BFS (about 40 to 110 per search, compared with 120 to 190 for BFS).
 
-## Viva questions
+A leader runs A\* once for **each of the 3 exits** and takes the cheapest result. Because of that, A\* may pick a different staircase than BFS, as in the figure above: 25 steps to Exit A with no fire contact, against 22 steps to Exit C right past the lab.
 
-<details><summary><b>Is A* always better than BFS?</b></summary>
-No. A* spends more computation per search, and its route is sometimes longer. It is safer here because danger is part of its cost function. In an empty, fire-free building, A* and BFS give the same path length.
-</details>
-<details><summary><b>Why not Dijkstra?</b></summary>
-Dijkstra would find the same cheapest path, because it is A* with h = 0. The Manhattan heuristic lets A* expand far fewer cells, which matters when 86 agents re-plan every few ticks.
-</details>
-<details><summary><b>How do people know the way out?</b></summary>
-From the evacuation map posted in every classroom, the PA announcement, and what they can see within 6 steps. They don't know the whole fire. They discover it, and re-plan when they do.
-</details>
-<details><summary><b>How is crowding handled?</b></summary>
-Only one person fits in a cell, so doors become queues. A* planners who are stuck re-plan around the crowd they can see. BFS planners just wait.
-</details>
-<details><summary><b>What would you add next?</b></summary>
-Multiple floors and staircases, door-capacity models calibrated with real drill data, and live sensor input from smoke detectors.
-</details>
+**Implementation details:**
+
+- The priority queue is a hand-written **binary heap**. A cell may be pushed more than once, and stale copies are skipped by a `closed` set (lazy deletion).
+- `g` values are stored as float32 so the Python engine gives results identical to the original browser prototype (see [Testing](#testing-and-reproducibility)).
+- Searches use the agent's **belief map** (`kf`): fire that person has seen or heard announced, not the true fire.
+
+### Side by side
+
+| | **BFS** | **A\*** |
+|---|---|---|
+| Type | uninformed | informed (heuristic) |
+| Data structure | FIFO queue | min-priority queue (binary heap) |
+| Optimises | number of steps | step count **plus** danger, smoke and crowding |
+| Knows about danger | only cells known to be burning | a distance-based penalty field around known fire |
+| Cells explored per search (this project) | about 120–190 | about 40–110 |
+| Typical behaviour | shortest route, even past flames | slightly longer, much safer |
+
+---
+
+## The agents
+
+Every 0.3 s each agent runs **Perceive → Update beliefs → Plan → Act**.
+
+```mermaid
+flowchart LR
+    P["Perceive<br/>fire and smoke within 6 steps<br/>who is nearby"] --> B["Update belief map<br/>new fire? smoke on my route?"]
+    B --> D{"Route still OK?"}
+    D -- yes --> A["Act<br/>take the next step or wait in the queue"]
+    D -- no --> R["Re-plan<br/>A* or BFS on the belief map"]
+    R --> A
+    A --> P
+```
+
+| Role | How it behaves |
+|---|---|
+| **Teacher** (4) | Plans the class route with the chosen algorithm, walks out first, then stands in the corridor pointing the way ("Don't panic, follow me to Exit A"). Goes back for students who froze and leaves last. |
+| **Staff marshal** (4) | Stands at a corridor junction and redirects anyone passing, using the same algorithm. |
+| **Planner** (about 62 %) | Uses the posted evacuation plan and the teacher's direction, and re-plans on seeing fire or smoke. |
+| **Crowd-follower** (about 20 %) | Copies whoever is moving nearby until a teacher or marshal takes charge. |
+| **Habit** (about 8 %) | Heads for "their usual stairs" until they can see that the route is unsafe. |
+| **Freezer** (about 10 %) | Does not move for a few seconds, until a teacher reaches them or the fire comes close. |
+
+**Movement rules:** one person per cell. Moves are resolved in 3 passes, with the person closest to their exit going first, so queues form naturally at doors. Two people facing each other can swap. Heavy smoke (above 0.55) halves walking speed. Nobody may step onto a burning cell. The engine enforces this, and the tests check it.
+
+---
+
+## The environment: building, fire and smoke
+
+- **Grid:** 40 × 24 cells. Cell types are floor, wall, exit and furniture (desks, lab benches, cupboards). There are 3 exits: A (West stairs), B (East stairs) and C (North stairs).
+- **Fire:** a cellular automaton. Each burning cell can ignite walkable neighbours with a scenario-specific probability each tick. While the fire is still inside its room it stays contained, and then it reaches the corridor. Furniture burns. Cells with people on them are never ignited.
+- **Smoke:** a diffusion field. Every tick each cell moves towards the average of its neighbours, and burning cells act as sources. People see it and avoid it (A\* only), and it slows them down.
+- **Distance to fire:** a BFS from all burning cells, recomputed every tick. It is used for the "near fire" statistic and the danger penalty.
+- **Randomness:** a 32-bit *Mulberry32* generator with fixed seeds, so every run is reproducible.
+
+![Floor-plan view: teachers and marshals directing people while the lab burns](docs/img/floorplan.png)
+
+---
+
+## Architecture
+
+The **AI runs entirely in Python**. The browser is only a renderer and user interface: it sends the user's choices and draws whatever the Python engine returns.
+
+```mermaid
+sequenceDiagram
+    participant UI as Browser (web/js/app.js, Three.js)
+    participant API as Python server (safeexit_ai/server.py)
+    participant SIM as Simulation (sim.py, search.py, fire.py)
+    UI->>API: POST /api/init  {roster}
+    API->>SIM: build building, people, behaviour types
+    API-->>UI: types + posted routes for the wall plans
+    UI->>API: POST /api/alarm {scenario}
+    API->>SIM: start fire, smoke, PA announcement
+    UI->>API: POST /api/start {algo: astar or bfs}
+    loop every 0.3 s
+        UI->>API: POST /api/tick
+        API->>SIM: step(): fire → smoke → perceive → plan → move
+        API-->>UI: positions, fire, smoke, speech, decisions, stats
+        Note over UI: interpolates and animates 86 people in 3D
+    end
+```
+
+- **Server:** Python standard library only (`http.server.ThreadingHTTPServer`, JSON). Every browser tab gets its own simulation session.
+- **Transport:** fire and smoke fields are sent as compact base64 byte arrays, and people as short arrays. One tick takes about 2–4 ms in Python.
+- **Renderer:** Three.js r147 with instanced meshes, baked shadows and blob shadows for people, so it runs smoothly on ordinary laptops.
+
+---
+
+## Results
+
+All four scenarios, all 86 people. Generated with `python tools/check_sim.py`.
+
+| Scenario | Algorithm | Time to clear | Near fire | Steps through smoke | Re-plans | Cells explored per search |
+|---|---|---|---|---|---|---|
+| **Lab next door** (default) | **A\*** | 14.7 s | **4** | **18** | 0 | 83 |
+| | BFS | 15.3 s | 28 | 77 | 0 | 141 |
+| **By the West stairs** | **A\*** | 23.1 s | **0** | **0** | 6 | 112 |
+| | BFS | 24.9 s | 11 | 39 | 2 | 187 |
+| **Inside your classroom** | **A\*** | 17.4 s | 3 | 0 | 4 | 67 |
+| | BFS | 13.2 s | 3 | 0 | 1 | 123 |
+| **Lab across the corridor** | **A\*** | 17.1 s | 3 | 5 | 2 | 40 |
+| | BFS | 16.5 s | 3 | 3 | 0 | 159 |
+
+<sub>"Near fire" means people who came within 2 cells of a burning cell. Everyone escapes and nobody steps onto fire in all 8 runs.</sub>
+
+**What the numbers say:**
+
+- When the fire is **beside the shortest route** (lab next door, West stairs), A\* cuts fire exposure by **86–100 %** and smoke exposure by **77–100 %**, with no extra evacuation time.
+- When the fire is **inside your own room**, both algorithms leave the same way. BFS is faster because it doesn't detour, and A\* spends time keeping a margin from the flames.
+- A\* explores **fewer cells per search** in every scenario, because of the heuristic.
+- A\* is not "always better". It is better **when its cost function captures the real risk**, and that trade-off is the point of the project.
+
+In the default scenario, **0 of 76** students following A\* leaders were led past the fire, compared with **23 of 76** under BFS.
+
+---
+
+## Testing and reproducibility
+
+```bash
+python -m unittest discover -s tests -v     # 8 tests
+python tools/check_sim.py                   # all 8 scenario × algorithm runs and the results table
+```
+
+| Test | Checks |
+|---|---|
+| `TestRandom` | The Mulberry32 generator matches the reference sequence bit for bit. |
+| `TestBuilding` | 3 exits, 86 people (78 students, 4 teachers, 4 marshals), and every seat can reach an exit. |
+| `TestSearch` | The heap pops in priority order, and BFS returns the shortest path. |
+| `TestSimulation` | Every scenario × algorithm: all 86 escape, **0 on fire**, no deadlock, results match the reference run, A\* has less fire exposure than BFS where it should, and runs are deterministic. |
+
+The figures in this README are generated from the engine with `python tools/make_figures.py` (that script needs Pillow: `pip install pillow`).
+
+---
+
+## Configuration
+
+Every number that shapes the experiment is in [`safeexit_ai/config.py`](safeexit_ai/config.py).
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `VISION` | 6 | how far (in walkable steps) a person can see fire and smoke |
+| `DANGER_RADIUS` / `DANGER_WEIGHT` | 4 / 2 | A\* penalty `2·(5−d)²` within 4 cells of known fire |
+| `SMOKE_WEIGHT` | 6 | A\* cost per unit of visible smoke |
+| `CROWD_COST` | 3 | A\* cost of a visible occupied cell |
+| `HEAVY_SMOKE` | 0.55 | above this smoke level, people walk at half speed |
+| `NEAR_FIRE` | 2 | radius used for the "near fire" statistic |
+| `FIRE_SEED`, `TYPE_SEED` | 7, 21 | random seeds for the fire and behaviour types |
+
+If you change a weight, `check_sim.py` shows the effect immediately (the reference column will flag the change).
+
+---
 
 ## Project structure
 
-```
+```text
 SafeExit/
-├── safeexit.py          launcher: starts the Python AI server and opens the browser
-├── run_windows.bat      double-click to run on Windows
-├── run_mac_linux.sh     run on macOS / Linux
-├── safeexit_ai/         THE AI (Python, standard library only)
-│   ├── config.py        tunable numbers: vision, A* cost weights, seeds
-│   ├── rng.py           seeded random numbers (reproducible runs)
-│   ├── grid.py          building layout, rooms, doors, exits, seats, posted routes
-│   ├── fire.py          fire spread + smoke diffusion + distance-to-fire
-│   ├── search.py        A* and BFS on partial knowledge, binary heap
-│   ├── sim.py           agents, teachers, marshals, panic, queues, statistics
-│   └── server.py        JSON API + static web server
-├── web/
-│   ├── index.html       page layout and panels
-│   ├── js/app.js        3D renderer and story mode (draws what Python sends)
-│   ├── css/style.css    styles
-│   └── lib/             Three.js r147 + OrbitControls, Inter font (bundled for offline use)
-├── tests/test_ai.py     unit + simulation tests (python -m unittest discover -s tests -v)
-├── tools/check_sim.py   runs all 8 scenario × algorithm combinations and prints a results table
-└── docs/img/            screenshots used in this README
+├── safeexit.py              launcher: starts the AI server and opens the browser
+├── run_windows.bat          double-click launcher for Windows
+├── run_mac_linux.sh         launcher for macOS / Linux
+│
+├── safeexit_ai/             the AI engine (pure Python, standard library only)
+│   ├── config.py            tunable numbers: vision, A* weights, seeds
+│   ├── rng.py               Mulberry32 seeded random generator
+│   ├── grid.py              building: walls, doors, rooms, exits, furniture, seats, posted routes
+│   ├── fire.py              fire automaton, smoke diffusion, distance-to-fire field
+│   ├── search.py            A* and BFS on partial knowledge, binary heap
+│   ├── sim.py               agents, teachers, marshals, behaviour types, movement, statistics
+│   └── server.py            JSON API + static file server
+│
+├── web/                     the renderer (no AI here)
+│   ├── index.html           page layout and panels
+│   ├── js/app.js            Three.js scene, story mode, animation, UI
+│   ├── css/style.css        styles
+│   └── lib/                 Three.js r147, OrbitControls, Inter font (vendored for offline use)
+│
+├── tests/test_ai.py         unit and simulation tests
+├── tools/
+│   ├── check_sim.py         runs every scenario and prints the results table
+│   └── make_figures.py      draws the README figures from the engine
+└── docs/img/                screenshots and figures
 ```
+
+---
+
+## Assumptions and limitations
+
+This is a **search-algorithm demonstration, not a certified fire-safety tool.**
+
+- Space is a grid of cells about 0.9 m wide, people move in 4 directions, and one step is 0.3 s.
+- Fire and smoke follow simple probabilistic and diffusion rules, not computational fluid dynamics. Heat, toxicity and visibility are reduced to one smoke value.
+- There are no crowd-crush physics: one person fits in a cell, and priority goes to whoever is closest to their exit.
+- The behaviour shares (crowd-following, habit, freezing) are illustrative, not measured.
+- Between an A\* run and a BFS run, **only the planner changes**. The building, fire, people and seeds stay identical, so the comparison is fair.
+
+**Possible extensions:** multi-floor buildings with stairwell congestion, D\* Lite for incremental re-planning, learned behaviour parameters from evacuation drill data, and exporting real floor plans into the grid.
+
+---
 
 ## Team
 
-| Name | Roll number | Branch |
-|---|---|---|
-| Nitin Mittal | 202501100200231 | B.Tech CSE, Section D |
-| Rishi Bhaskar | 202501100200268 | B.Tech CSE, Section D |
+Built for **CA205B – AI and Its Applications** (CA-2 Project Exhibition, 01 Dec 2026), **KIET Group of Institutions, Ghaziabad**.
 
-KIET Group of Institutions · CA205B – AI and Its Applications · CA-2 Project Exhibition, 01 Dec 2026
+| Name | Roll number | Programme |
+|---|---|---|
+| **Nitin Mittal** | 202501100200231 | B.Tech CSE, Section D |
+| **Rishi Bhaskar** | 202501100200268 | B.Tech CSE, Section D |
 
 ## License
 

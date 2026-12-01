@@ -69,12 +69,14 @@ A full college day on a 3D campus. Every classroom is in session, students play 
 
 | | |
 |---|---|
-| ![The campus](docs/img/campus-1-campus.jpg) | **1. A normal day.** Block E, the football ground, the gate and the roads. The sky follows the real time of day during college hours (8 AM to 5 PM) and the live weather for KIET, Ghaziabad (estimated for the season when offline). |
+| ![The campus](docs/img/campus-1-campus.jpg) | **1. A normal day.** Block E, the football ground, the gate and the roads. It opens on a clear college morning. The time panel switches between Morning, Midday, Afternoon and Live (the real time during college hours, 8 AM to 5 PM), and the weather between Clear, Cloudy, Rain, Fog and Live weather for KIET, Ghaziabad. |
 | ![Lecture in E-510](docs/img/campus-2-class.jpg) | **2. Lecture in progress.** Dr. Sharma teaches search algorithms in E-510. Teachers in the other rooms walk along the board, write on it and turn back to their class. |
 | ![Panic](docs/img/campus-3-panic.jpg) | **3. The alarm.** Students jump up and shout: *"Fire!!", "Where is the exit?!"* Nobody knows which way is safe. |
 | ![The teacher chooses](docs/img/campus-4-teacher.jpg) | **4. The teacher takes charge.** *"Don't panic! Leave your bags. Students, follow me!"* You play the teacher and choose how the escape route is planned: **Lead with A\*** or **Lead with BFS**. Every teacher and marshal on the floor uses the same method. |
 | ![Evacuation](docs/img/campus-5-evacuation.jpg) | **5. The teacher leads.** The teacher runs to the door first and the class follows. Marshals point the way at the junctions. Outside, the players drop the game and people run toward Block E. |
 | ![Results](docs/img/campus-6-results.jpg) | **6. Results.** Time to clear the floor, steps through smoke and people who came near the fire. Then try the other algorithm or move the fire. |
+
+Vehicles are built from a detailed kit (glass, lamps, alloy wheels, merged per material), textures are decoded in the shader so they render the same on every GPU, and the page lowers its resolution step by step if a laptop struggles.
 
 The campus edition runs its own copy of the agent model and the A\* / BFS planners in the browser (JavaScript), so it works from a single file without a server. Typical run with the fire in the lab next door: **A\*** clears the floor in 15.3 s with 4 people near the fire, **BFS** in 15.6 s with 28.
 

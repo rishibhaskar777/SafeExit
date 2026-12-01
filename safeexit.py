@@ -1,9 +1,10 @@
 """SafeExit launcher.
 
-Starts the Python AI server and opens the 3D simulator in your browser.
+Starts the local server and opens the 3D simulator in your browser.
 Standard library only: nothing to install.
 
-    python safeexit.py            # opens http://localhost:8765
+    python safeexit.py            # campus edition at http://localhost:8765/campus.html
+    python safeexit.py --classic  # classic edition, A*/BFS computed by the Python engine
     python safeexit.py --port 9000
     python safeexit.py --no-browser
 """
@@ -34,17 +35,24 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run the SafeExit simulator locally.")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument("--classic", action="store_true",
+                        help="open the classic edition (AI runs in the Python engine)")
     args = parser.parse_args()
-    if not (WEB_DIR / "index.html").exists():
-        sys.exit("web/index.html not found. Run this from the SafeExit folder.")
+    page = "index.html" if args.classic else "campus.html"
+    if not (WEB_DIR / page).exists():
+        sys.exit(f"web/{page} not found. Run this from the SafeExit folder.")
 
     port = free_port(args.port)
     http.server.ThreadingHTTPServer.allow_reuse_address = True
     httpd = http.server.ThreadingHTTPServer(("127.0.0.1", port), Handler)
-    url = f"http://localhost:{port}/"
+    url = f"http://localhost:{port}/" + ("" if args.classic else page)
     print("=" * 56)
     print("  SafeExit - AI fire-evacuation simulator")
-    print("  AI engine: Python (A*, BFS, agents, fire model)")
+    if args.classic:
+        print("  Classic edition: AI engine in Python (A*, BFS, agents, fire)")
+    else:
+        print("  Campus edition: 3D campus, teacher-led evacuation")
+        print("  Classic edition: python safeexit.py --classic")
     print(f"  Running at {url}")
     print("  Press Ctrl+C to stop.")
     print("=" * 56)

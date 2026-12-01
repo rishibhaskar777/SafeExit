@@ -10,7 +10,7 @@ A fire breaks out during a lecture on the 5th floor of a college block. Teachers
 ![AI engine](https://img.shields.io/badge/AI%20engine-pure%20Python-3776AB)
 ![Dependencies](https://img.shields.io/badge/dependencies-none-2EA44F)
 ![Offline](https://img.shields.io/badge/runs-offline-2EA44F)
-![Tests](https://img.shields.io/badge/tests-8%20passing-2EA44F)
+![Tests](https://img.shields.io/badge/tests-10%20passing-2EA44F)
 ![Three.js](https://img.shields.io/badge/3D-Three.js%20r147-000000?logo=three.js)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
@@ -25,18 +25,19 @@ A fire breaks out during a lecture on the 5th floor of a college block. Teachers
 ## Contents
 
 1. [Quick start](#quick-start)
-2. [What you will see](#what-you-will-see)
-3. [The problem as an AI problem](#the-problem-as-an-ai-problem)
-4. [BFS vs A\*, explained](#bfs-vs-a-explained)
-5. [The agents](#the-agents)
-6. [The environment: building, fire and smoke](#the-environment-building-fire-and-smoke)
-7. [Architecture](#architecture)
-8. [Results](#results)
-9. [Testing and reproducibility](#testing-and-reproducibility)
-10. [Configuration](#configuration)
-11. [Project structure](#project-structure)
-12. [Assumptions and limitations](#assumptions-and-limitations)
-13. [Team](#team)
+2. [Campus edition (exhibition)](#campus-edition-exhibition)
+3. [Classic edition: what you will see](#classic-edition-what-you-will-see)
+4. [The problem as an AI problem](#the-problem-as-an-ai-problem)
+5. [BFS vs A\*, explained](#bfs-vs-a-explained)
+6. [The agents](#the-agents)
+7. [The environment: building, fire and smoke](#the-environment-building-fire-and-smoke)
+8. [Architecture](#architecture)
+9. [Results](#results)
+10. [Testing and reproducibility](#testing-and-reproducibility)
+11. [Configuration](#configuration)
+12. [Project structure](#project-structure)
+13. [Assumptions and limitations](#assumptions-and-limitations)
+14. [Team](#team)
 
 ---
 
@@ -50,16 +51,36 @@ cd SafeExit
 python safeexit.py            # Windows: you can also double-click run_windows.bat
 ```
 
-The AI server starts and your browser opens at **http://localhost:8765** (the next free port is used if 8765 is busy). Chrome or Edge on a laptop or desktop gives the best result.
+The local server starts and your browser opens the **campus edition** at **http://localhost:8765/campus.html** (the next free port is used if 8765 is busy). Chrome or Edge on a laptop or desktop gives the best result.
+
+No Python on the machine? Double-click **`web/campus.html`**. It is one self-contained file and runs straight from the disk.
 
 | Option | Effect |
 |---|---|
+| `--classic` | open the classic edition, where A\* and BFS are computed by the Python engine |
 | `--port 9000` | use a specific port |
 | `--no-browser` | start the server without opening a browser |
 
 ---
 
-## What you will see
+## Campus edition (exhibition)
+
+A full college day on a 3D campus. Every classroom is in session, students play football and basketball on the ground, the college bus and an auto-rickshaw drive past the gate, and people stand around chatting. Then the fire alarm goes off.
+
+| | |
+|---|---|
+| ![The campus](docs/img/campus-1-campus.jpg) | **1. A normal day.** Block E, the football ground, the gate and the roads. The sky follows the real time of day during college hours (8 AM to 5 PM) and the live weather for KIET, Ghaziabad (estimated for the season when offline). |
+| ![Lecture in E-510](docs/img/campus-2-class.jpg) | **2. Lecture in progress.** Dr. Sharma teaches search algorithms in E-510. Teachers in the other rooms walk along the board, write on it and turn back to their class. |
+| ![Panic](docs/img/campus-3-panic.jpg) | **3. The alarm.** Students jump up and shout: *"Fire!!", "Where is the exit?!"* Nobody knows which way is safe. |
+| ![The teacher chooses](docs/img/campus-4-teacher.jpg) | **4. The teacher takes charge.** *"Don't panic! Leave your bags. Students, follow me!"* You play the teacher and choose how the escape route is planned: **Lead with A\*** or **Lead with BFS**. Every teacher and marshal on the floor uses the same method. |
+| ![Evacuation](docs/img/campus-5-evacuation.jpg) | **5. The teacher leads.** The teacher runs to the door first and the class follows. Marshals point the way at the junctions. Outside, the players drop the game and people run toward Block E. |
+| ![Results](docs/img/campus-6-results.jpg) | **6. Results.** Time to clear the floor, steps through smoke and people who came near the fire. Then try the other algorithm or move the fire. |
+
+The campus edition runs its own copy of the agent model and the A\* / BFS planners in the browser (JavaScript), so it works from a single file without a server. Typical run with the fire in the lab next door: **A\*** clears the floor in 15.3 s with 4 people near the fire, **BFS** in 15.6 s with 28.
+
+---
+
+## Classic edition: what you will see
 
 The simulator runs as a short story. It takes about one minute from the alarm to the results.
 
@@ -276,7 +297,7 @@ In the default scenario, **0 of 76** students following A\* leaders were led pas
 ## Testing and reproducibility
 
 ```bash
-python -m unittest discover -s tests -v     # 8 tests
+python -m unittest discover -s tests -v     # 10 tests
 python tools/check_sim.py                   # all 8 scenario × algorithm runs and the results table
 ```
 
@@ -285,6 +306,7 @@ python tools/check_sim.py                   # all 8 scenario × algorithm runs a
 | `TestRandom` | The Mulberry32 generator matches the reference sequence bit for bit. |
 | `TestBuilding` | 3 exits, 86 people (78 students, 4 teachers, 4 marshals), and every seat can reach an exit. |
 | `TestSearch` | The heap pops in priority order, and BFS returns the shortest path. |
+| `TestCampusEdition` | `web/campus.html` is self-contained (no external scripts, styles or fonts) and contains both planners and the teacher's choice. |
 | `TestSimulation` | Every scenario × algorithm: all 86 escape, **0 on fire**, no deadlock, results match the reference run, A\* has less fire exposure than BFS where it should, and runs are deterministic. |
 
 The figures in this README are generated from the engine with `python tools/make_figures.py` (that script needs Pillow: `pip install pillow`).
@@ -313,7 +335,7 @@ If you change a weight, `check_sim.py` shows the effect immediately (the referen
 
 ```text
 SafeExit/
-├── safeexit.py              launcher: starts the AI server and opens the browser
+├── safeexit.py              launcher: starts the local server and opens the browser
 ├── run_windows.bat          double-click launcher for Windows
 ├── run_mac_linux.sh         launcher for macOS / Linux
 │
@@ -326,13 +348,16 @@ SafeExit/
 │   ├── sim.py               agents, teachers, marshals, behaviour types, movement, statistics
 │   └── server.py            JSON API + static file server
 │
-├── web/                     the renderer (no AI here)
-│   ├── index.html           page layout and panels
+├── web/                     the browser side
+│   ├── campus.html          campus edition: one self-contained file (3D campus, its own A*/BFS agents)
+│   ├── index.html           classic edition: page layout and panels (AI in Python)
 │   ├── js/app.js            Three.js scene, story mode, animation, UI
 │   ├── css/style.css        styles
 │   └── lib/                 Three.js r147, OrbitControls, Inter font (vendored for offline use)
 │
-├── tests/test_ai.py         unit and simulation tests
+├── tests/
+│   ├── test_ai.py           unit and simulation tests
+│   └── test_campus.py       checks for the campus edition
 ├── tools/
 │   ├── check_sim.py         runs every scenario and prints the results table
 │   └── make_figures.py      draws the README figures from the engine

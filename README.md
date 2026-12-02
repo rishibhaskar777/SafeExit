@@ -212,13 +212,24 @@ A leader runs A\* once for **each of the 3 exits** and takes the cheapest result
 Every 0.3 s each agent runs **Perceive → Update beliefs → Plan → Act**.
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'fontFamily':'Inter, Segoe UI, Arial, sans-serif','fontSize':'15px','primaryColor':'#fbeccd','primaryTextColor':'#4a2f1a','primaryBorderColor':'#8a5a34','lineColor':'#c0672a','tertiaryColor':'#fff7e6','edgeLabelBackground':'#fff7e6'}}}%%
 flowchart LR
-    P["Perceive<br/>fire and smoke within 6 steps<br/>who is nearby"] --> B["Update belief map<br/>new fire? smoke on my route?"]
-    B --> D{"Route still OK?"}
-    D -- yes --> A["Act<br/>take the next step or wait in the queue"]
-    D -- no --> R["Re-plan<br/>A* or BFS on the belief map"]
+    P["👁️ <b>Perceive</b><br/>fire and smoke<br/>within 6 steps<br/>who is nearby"] --> B["🧠 <b>Update beliefs</b><br/>new fire?<br/>smoke on my route?"]
+    B --> D{"Route<br/>still safe?"}
+    D -->|yes| A["🚶 <b>Act</b><br/>take the next step<br/>or wait in the queue"]
+    D -->|no| R["🔁 <b>Re-plan</b><br/>A* or BFS<br/>on the belief map"]
     R --> A
-    A --> P
+    A -.->|every 0.3 s| P
+    classDef sense fill:#e9f9ee,stroke:#2fae5a,stroke-width:2px,color:#1d6b33
+    classDef think fill:#fbeccd,stroke:#8a5a34,stroke-width:2px,color:#4a2f1a
+    classDef ask fill:#fff1df,stroke:#f08c2a,stroke-width:2px,color:#9a4f10
+    classDef plan fill:#fff4c9,stroke:#d9a91c,stroke-width:2px,color:#5a4300
+    classDef act fill:#e8f0ff,stroke:#3b6fd1,stroke-width:2px,color:#1f3f7a
+    class P sense
+    class B think
+    class D ask
+    class R plan
+    class A act
 ```
 
 | Role | How it behaves |
@@ -248,30 +259,53 @@ flowchart LR
 
 ## Architecture
 
-The **AI runs entirely in Python**. The browser is only a renderer and user interface: it sends the user's choices and draws whatever the Python engine returns.
+The campus edition is **one self-contained page**: the fire model, the 86 agents, both planners and the 3D view all run in the browser, so it works offline from a single file. `python safeexit.py` only serves the page locally and opens it. The Python package `safeexit_ai` is the reference engine with the same model, and the unit tests run against it.
 
 ```mermaid
-sequenceDiagram
-    participant UI as Browser (web/js/app.js, Three.js)
-    participant API as Python server (safeexit_ai/server.py)
-    participant SIM as Simulation (sim.py, search.py, fire.py)
-    UI->>API: POST /api/init  {roster}
-    API->>SIM: build building, people, behaviour types
-    API-->>UI: types + posted routes for the wall plans
-    UI->>API: POST /api/alarm {scenario}
-    API->>SIM: start fire, smoke, PA announcement
-    UI->>API: POST /api/start {algo: astar or bfs}
-    loop every 0.3 s
-        UI->>API: POST /api/tick
-        API->>SIM: step(): fire → smoke → perceive → plan → move
-        API-->>UI: positions, fire, smoke, speech, decisions, stats
-        Note over UI: interpolates and animates 86 people in 3D
+%%{init: {'theme':'base','themeVariables':{'fontFamily':'Inter, Segoe UI, Arial, sans-serif','fontSize':'15px','primaryColor':'#fbeccd','primaryTextColor':'#4a2f1a','primaryBorderColor':'#8a5a34','lineColor':'#c0672a','tertiaryColor':'#fff7e6','clusterBkg':'#fff7e6','clusterBorder':'#e0b77d','edgeLabelBackground':'#fff7e6'}}}%%
+flowchart TB
+    L["▶️ <b>python safeexit.py</b><br/>serves web/campus.html locally and opens the browser<br/>(or double-click the file: it runs offline)"]
+    subgraph SIM["⚙️ Simulation loop in the page · every 0.3 s"]
+        direction LR
+        F["🔥 <b>Fire and smoke</b><br/>spread on the<br/>40 × 24 grid"] --> AG["👥 <b>86 agents</b><br/>perceive → believe<br/>→ plan → act"]
+        AG --> TC{"🧑‍🏫 Teacher's<br/>choice"}
+        TC -->|A*| AS["<b>A*</b><br/>f = g + h<br/>danger-aware"]
+        TC -->|BFS| BF["<b>BFS</b><br/>fewest steps<br/>ring by ring"]
     end
+    subgraph VIEW["🎮 What you see · Three.js"]
+        direction LR
+        R3["🏫 <b>3D campus</b><br/>classrooms, people,<br/>fire and smoke"]
+        AV["👁️ <b>AI Vision</b><br/>search replay,<br/>g / h / f and why"]
+        HUD["📊 <b>HUD and results</b><br/>live decisions, minimap,<br/>A* vs BFS table"]
+        R3 ~~~ AV ~~~ HUD
+    end
+    PY["🐍 <b>safeexit_ai</b> (Python) · reference engine with the same model and the unit tests"]
+    L --> SIM
+    SIM --> VIEW
+    PY -.->|same model, tested| SIM
+    classDef run fill:#e9f9ee,stroke:#2fae5a,stroke-width:2px,color:#1d6b33
+    classDef fire fill:#ffe3d3,stroke:#d0402a,stroke-width:2px,color:#7a1f10
+    classDef core fill:#fbeccd,stroke:#8a5a34,stroke-width:2px,color:#4a2f1a
+    classDef ask fill:#fff1df,stroke:#f08c2a,stroke-width:2px,color:#9a4f10
+    classDef astar fill:#e9f9ee,stroke:#2fae5a,stroke-width:2.5px,color:#1d6b33
+    classDef bfs fill:#fff1df,stroke:#f08c2a,stroke-width:2.5px,color:#9a4f10
+    classDef view fill:#e8f0ff,stroke:#3b6fd1,stroke-width:2px,color:#1f3f7a
+    classDef py fill:#f3ead9,stroke:#8a6a4a,stroke-width:1.5px,stroke-dasharray:5 4,color:#5a3d22
+    class L run
+    class F fire
+    class AG core
+    class TC ask
+    class AS astar
+    class BF bfs
+    class R3,AV,HUD view
+    class PY py
+    style SIM fill:#fff7e6,stroke:#8a5a34,stroke-width:2px,color:#4a2f1a
+    style VIEW fill:#f3f7ff,stroke:#3b6fd1,stroke-width:2px,color:#1f3f7a
 ```
 
-- **Server:** Python standard library only (`http.server.ThreadingHTTPServer`, JSON). Every browser tab gets its own simulation session.
-- **Transport:** fire and smoke fields are sent as compact base64 byte arrays, and people as short arrays. One tick takes about 2–4 ms in Python.
-- **Renderer:** Three.js r147 with instanced meshes, baked shadows and blob shadows for people, so it runs smoothly on ordinary laptops.
+- **Planners:** BFS uses a plain queue; A\* uses a binary heap with f = g + h, where g includes the fire, smoke and crowding costs and h is the Manhattan distance to the exit.
+- **Renderer:** Three.js r147 with merged and instanced meshes, so it runs smoothly on an ordinary laptop. Textures are decoded in the shader, so they look the same on every GPU.
+- **AI Vision:** replays the recorded search of the watched person on an overlay texture, with the live g / h / f readout and the A\* vs BFS comparison.
 
 ---
 

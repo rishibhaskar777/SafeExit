@@ -20,10 +20,6 @@ A fire breaks out during a lecture on the 5th floor of a college block. Teachers
 
 <sub><b>AI Vision</b> in the campus edition: the cells BFS explored, its route to Exit C past the fire (gold), the route A\* would take instead (dashed) and the reason, in plain words.</sub>
 
-<img src="docs/img/evacuation.gif" alt="The same fire, evacuated with A* (left) and BFS (right)" width="100%">
-
-<sub>The same building, fire and people. The <b>only</b> difference is the planner. Under BFS, a queue of students forms along the burning lab wall (30 people come near the fire). Under A\*, they route around it.</sub>
-
 </div>
 
 ---
@@ -33,18 +29,17 @@ A fire breaks out during a lecture on the 5th floor of a college block. Teachers
 1. [Quick start](#quick-start)
 2. [At the exhibition: 3-minute demo](#at-the-exhibition-3-minute-demo)
 3. [Campus edition (exhibition)](#campus-edition-exhibition)
-4. [Classic edition: what you will see](#classic-edition-what-you-will-see)
-5. [The problem as an AI problem](#the-problem-as-an-ai-problem)
-6. [BFS vs A\*, explained](#bfs-vs-a-explained)
-7. [The agents](#the-agents)
-8. [The environment: building, fire and smoke](#the-environment-building-fire-and-smoke)
-9. [Architecture](#architecture)
-10. [Results](#results)
-11. [Testing and reproducibility](#testing-and-reproducibility)
-12. [Configuration](#configuration)
-13. [Project structure](#project-structure)
-14. [Assumptions and limitations](#assumptions-and-limitations)
-15. [Team](#team)
+4. [The problem as an AI problem](#the-problem-as-an-ai-problem)
+5. [BFS vs A\*, explained](#bfs-vs-a-explained)
+6. [The agents](#the-agents)
+7. [The environment: building, fire and smoke](#the-environment-building-fire-and-smoke)
+8. [Architecture](#architecture)
+9. [Results](#results)
+10. [Testing and reproducibility](#testing-and-reproducibility)
+11. [Configuration](#configuration)
+12. [Project structure](#project-structure)
+13. [Assumptions and limitations](#assumptions-and-limitations)
+14. [Team](#team)
 
 ---
 
@@ -64,7 +59,6 @@ No Python on the machine? Double-click **`web/campus.html`**. It is one self-con
 
 | Option | Effect |
 |---|---|
-| `--classic` | open the classic edition, where A\* and BFS are computed by the Python engine |
 | `--port 9000` | use a specific port |
 | `--no-browser` | start the server without opening a browser |
 
@@ -111,25 +105,6 @@ A cozy 3D game version of the same evacuation, built for the exhibition. Chibi s
 | ![Results](docs/img/campus-6-results.jpg) | **7. Results.** Time to clear the floor, steps through smoke and people who came near the fire, A\* and BFS side by side. Replay, switch algorithm or move the fire. |
 
 The campus edition runs its own copy of the agent model and the A\* / BFS planners in the browser (JavaScript), so it works from a single file without a server, and it is light enough for an ordinary laptop.
-
----
-
-## Classic edition: what you will see
-
-The simulator runs as a short story. It takes about one minute from the alarm to the results.
-
-| | |
-|---|---|
-| ![Title screen](docs/img/01-title.png) | **1. Choose the fire.** It can start in the lab next door (default), by the West stairs, inside your own classroom, or in the lab across the corridor. |
-| ![Lecture in E-510](docs/img/classroom.png) | **2. 10:42 AM, Room E-510.** A lecture on search algorithms is in progress. Students work on laptops and the teacher is at the board. |
-| ![Alarm](docs/img/02-alarm.png) | **3. The alarm.** The strobes flash, the PA announces where the fire is, and the teacher says *"Stay calm, don't panic, follow me."* |
-| ![Choose the algorithm](docs/img/03-choose.png) | **4. Pick a student, then pick the planner.** All teachers and marshals will plan with **A\*** or **BFS**. Hover a card to see how each one decides. |
-| ![Evacuation](docs/img/04-evacuating.png) | **5. The evacuation.** The camera rises into a floor-plan view. Teachers lead their classes, marshals point the way at junctions, queues form at doors, and smoke slows people down. Click anyone to see what they know and why they moved. |
-| ![Results](docs/img/results.png) | **6. Results.** Time to clear the floor, steps taken through smoke, and people who came near the fire, with A\* and BFS side by side. Then replay with the other algorithm. |
-
-Every classroom has a readable **evacuation plan** next to its door. It shows a main route, an alternative route and "You are here". People use it to plan, just like in a real building. There are no magic arrows.
-
-<p align="center"><img src="docs/img/evacuation-plan.png" width="80%" alt="Evacuation plan of E-510"></p>
 
 ---
 
@@ -384,7 +359,6 @@ SafeExit/
 │
 ├── web/                     the browser side
 │   ├── campus.html          campus edition: one self-contained file (3D campus, its own A*/BFS agents)
-│   ├── index.html           classic edition: page layout and panels (AI in Python)
 │   ├── js/app.js            Three.js scene, story mode, animation, UI
 │   ├── css/style.css        styles
 │   └── lib/                 Three.js r147, OrbitControls, Inter font (vendored for offline use)

@@ -217,25 +217,26 @@ body.diorama #tilt{opacity:1}
 #c{filter:saturate(1.1) contrast(1.04)}
 @media(max-width:760px){body.resOn #you{opacity:0!important;pointer-events:none}#mini{display:none!important}#tilt .t,#tilt .b{display:none}#aivLg{left:8px;right:8px;width:auto;top:auto;bottom:150px}#aivBtn{left:10px;top:calc(max(14px,env(safe-area-inset-top)) + 130px)}}
 .bub.tc{background:#2EE071;color:#03210f}.bub.s{background:#ffe2d9;color:#7a1a0c}.bub.lb{font-size:12px;font-weight:600}
-#aivLg{width:330px!important;background:linear-gradient(180deg,rgba(20,18,42,.96),rgba(14,16,32,.96))!important;color:#e8e9ff!important;border:1px solid rgba(140,130,255,.35)!important;box-shadow:0 10px 30px rgba(10,8,40,.45),0 0 0 1px rgba(255,255,255,.04) inset!important;padding:14px 16px!important}
-#aivLg .aivH{display:flex;align-items:center;gap:8px;margin-bottom:4px}#aivLg .aivH h5{margin:0!important;color:#c4b5fd!important;font-size:12px;letter-spacing:.09em}
-#aivLg .dot{width:9px;height:9px;border-radius:50%;background:#2EE071;box-shadow:0 0 10px #2EE071;animation:aivp 1.2s infinite}@keyframes aivp{50%{opacity:.35;transform:scale(.7)}}
-#aivLg .who{font-size:11.5px;color:#a5a8c8;margin-bottom:8px}#aivLg .who b{color:#fff}
-#aivLg .fx{background:rgba(46,224,113,.12)!important;border:1px solid rgba(46,224,113,.5)!important;color:#7dffb0!important;font-size:16px!important;margin-bottom:8px!important}
-#aivLg .fx.b{background:rgba(96,165,250,.12)!important;border-color:rgba(96,165,250,.5)!important;color:#a9cbff!important;font-size:13px!important}
-#aivLg .pg{height:6px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}#aivLg .pg i{display:block;height:100%;background:linear-gradient(90deg,#26c6da,#2EE071,#FFD23F);border-radius:4px}
-#aivLg .pgl{display:flex;justify-content:space-between;font-size:11px;color:#a5a8c8;margin:4px 0 6px}#aivLg .pgl b{color:#fff;font-variant-numeric:tabular-nums}
-#aivLg .nd{background:rgba(255,255,255,.06);border-radius:10px;padding:7px 9px;font-size:11.5px;color:#cfd2f0;margin-bottom:8px}#aivLg .nd.done{background:rgba(255,210,63,.12);color:#ffe79a}
-#aivLg .ghf{display:flex;gap:6px;margin-top:5px}#aivLg .ghf b{font:800 12px ui-monospace,Menlo,monospace;background:rgba(255,255,255,.1);padding:3px 7px;border-radius:7px;font-variant-numeric:tabular-nums}#aivLg .ghf b.f{background:#FFD23F;color:#2a1d00}
-#aivLg .nd em{display:block;font-style:normal;color:#ffab7a;margin-top:4px;font-size:11px}
-#aivLg .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 10px}#aivLg .g4 div{background:rgba(255,255,255,.06);border-radius:10px;padding:6px 4px;text-align:center}
-#aivLg .g4 b{display:block;font-size:18px;color:#fff;font-variant-numeric:tabular-nums}#aivLg .g4 b.bad{color:#ff7a6b}#aivLg .g4 b.ok{color:#2EE071}#aivLg .g4 span{font-size:9.5px;color:#9a9dbd;line-height:1.2;display:block}
-#aivLg .bars{margin-bottom:8px}#aivLg .bh,#aivLg .br{display:grid;grid-template-columns:86px 1fr 1fr;gap:6px;align-items:center;font-size:11px;margin:3px 0}#aivLg .bh em{font-style:normal;font-weight:800;font-size:11px}
-#aivLg em.me,#aivLg i.me{color:#2EE071;background:#2EE071}#aivLg em.me{background:none}#aivLg em.ot{color:#60a5fa}#aivLg i.ot{background:#60a5fa}
-#aivLg .br span{color:#a5a8c8}#aivLg .bw{position:relative;height:16px;background:rgba(255,255,255,.06);border-radius:5px;overflow:hidden}#aivLg .bw i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;opacity:.85}#aivLg .bw b{position:relative;font-size:10.5px;padding-left:5px;color:#fff;line-height:16px;font-variant-numeric:tabular-nums}
-#aivLg .why{font-size:11.5px;line-height:1.45;color:#d9dbf5;background:rgba(124,58,237,.16);border:1px solid rgba(167,139,250,.35);border-radius:10px;padding:8px 10px;margin-bottom:8px}#aivLg .why b{color:#fff}
-#aivLg .keys{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:10.5px;color:#a5a8c8}#aivLg .keys i{display:inline-block;width:12px;height:8px;border-radius:3px;margin-right:4px;vertical-align:middle}
-#aivLg .keys i.grad{background:linear-gradient(90deg,#26c6da,#2EE071,#FFD23F)}#aivLg .keys i.grad.b{background:linear-gradient(90deg,#60a5fa,#818cf8,#c084fc)}#aivLg .keys i.dsh{border:2px dashed #60a5fa;background:none;height:4px}#aivLg .keys i.ring{border:2px dashed #fff;border-radius:50%;width:9px;height:9px;background:none}
+#aivLg{width:330px!important;padding:14px 16px!important;color:var(--ink)!important}
+#aivLg .aivH{display:flex;align-items:center;gap:8px;margin-bottom:4px}#aivLg .aivH h5{margin:0!important;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:#c0672a!important}
+#aivLg .dot{width:9px;height:9px;border-radius:50%;background:#2fae5a;box-shadow:0 0 0 3px rgba(47,174,90,.25);animation:aivp 1.2s infinite}@keyframes aivp{50%{opacity:.4;transform:scale(.75)}}
+#aivLg .who{font-size:11.5px;color:#8a6a4a;margin-bottom:8px}#aivLg .who b{color:var(--ink)}
+#aivLg .fx{font:800 16px ui-monospace,Menlo,monospace!important;background:#e9f9ee!important;border:2px solid #9ad9ad!important;color:#1d6b33!important;border-radius:12px!important;padding:6px 10px!important;margin-bottom:8px!important;text-align:center}
+#aivLg .fx.b{background:#fff1df!important;border-color:#f3c48e!important;color:#9a4f10!important;font-size:13px!important}
+#aivLg .pg{height:8px;border-radius:5px;background:#f1dfbd;overflow:hidden;border:1px solid #e2c697}#aivLg .pg i{display:block;height:100%;background:linear-gradient(90deg,#26c6da,#2fae5a,#f2c230);border-radius:5px}
+#aivLg .pgl{display:flex;justify-content:space-between;font-size:11px;color:#8a6a4a;margin:4px 0 6px}#aivLg .pgl b{color:var(--ink);font-variant-numeric:tabular-nums}
+#aivLg .nd{background:#fbeccd;border:1px solid #ecd3a6;border-radius:12px;padding:7px 9px;font-size:11.5px;color:#6b4a2c;margin-bottom:8px}#aivLg .nd.done{background:#fff4c9;border-color:#f2d66b;color:#7a5a00}
+#aivLg .ghf{display:flex;gap:6px;margin-top:5px}#aivLg .ghf b{font:800 12px ui-monospace,Menlo,monospace;background:#fff;border:1px solid #e6cfa5;color:var(--ink);padding:2px 7px;border-radius:8px;font-variant-numeric:tabular-nums}#aivLg .ghf b.f{background:#f2c230;border-color:#d9a91c;color:#3a2700}
+#aivLg .nd em{display:block;font-style:normal;color:#c2410c;margin-top:4px;font-size:11px;font-weight:700}
+#aivLg .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 10px}#aivLg .g4 div{background:#fbeccd;border:1px solid #ecd3a6;border-radius:12px;padding:6px 4px;text-align:center}
+#aivLg .g4 b{display:block;font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}#aivLg .g4 b.bad{color:#d0402a}#aivLg .g4 b.ok{color:#2fae5a}#aivLg .g4 span{font-size:9.5px;color:#8a6a4a;line-height:1.2;display:block}
+#aivLg .bars{margin-bottom:8px}#aivLg .bh,#aivLg .br{display:grid;grid-template-columns:86px 1fr 1fr;gap:6px;align-items:center;font-size:11px;margin:3px 0}#aivLg .bh em{font-style:normal;font-weight:800;font-size:11px;background:none!important}
+#aivLg .br span{color:#8a6a4a}#aivLg .bw{position:relative;height:16px;background:#f1dfbd;border-radius:6px;overflow:hidden}#aivLg .bw i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}#aivLg .bw b{position:relative;font-size:10.5px;padding-left:5px;color:#2a1a0a;line-height:16px;font-variant-numeric:tabular-nums}
+#aivLg[data-alg=a] i.me,#aivLg[data-alg=b] i.ot{background:#5cc97f}#aivLg[data-alg=a] i.ot,#aivLg[data-alg=b] i.me{background:#f5ad5b}
+#aivLg[data-alg=a] em.me,#aivLg[data-alg=b] em.ot{color:#1f8a43}#aivLg[data-alg=a] em.ot,#aivLg[data-alg=b] em.me{color:#c56a12}
+#aivLg .why{font-size:11.5px;line-height:1.45;color:#5a3d22;background:#fff7e6;border:2px dashed #e0b77d;border-radius:12px;padding:8px 10px;margin-bottom:8px}#aivLg .why b{color:#3a2412}
+#aivLg .keys{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:10.5px;color:#8a6a4a}#aivLg .keys i{display:inline-block;width:12px;height:8px;border-radius:3px;margin-right:4px;vertical-align:middle}
+#aivLg .keys i.grad{background:linear-gradient(90deg,#26c6da,#2EE071,#FFD23F)}#aivLg .keys i.grad.b{background:linear-gradient(90deg,#60a5fa,#818cf8,#c084fc)}#aivLg .keys i.dsh{border:2px dashed #2EE071;background:none;height:4px}#aivLg[data-alg=a] .keys i.dsh{border-color:#f08c2a}#aivLg .keys i.ring{border:2px dashed #8a6a4a;border-radius:50%;width:9px;height:9px;background:none}
 @media (max-width:640px){#aivLg{width:calc(100vw - 20px)!important;right:10px!important;max-height:46vh;overflow:hidden}#aivLg .bars,#aivLg .keys{display:none}}
 *{scrollbar-width:none}*::-webkit-scrollbar{width:0;height:0;display:none}
 .opts{align-items:start}
@@ -3371,7 +3372,7 @@ const AIV={on:false,rec:null,cells:[],explored:[],path:[],ghost:[],kd:null,t0:0,
  const line=(path,col,w,dash)=>{if(path.length<2)return;og.save();og.lineJoin='round';og.lineCap='round';og.setLineDash(dash||[]);
    og.beginPath();path.forEach((c,i)=>{const [x,y]=ctr(c);i?og.lineTo(x,y):og.moveTo(x,y)});og.strokeStyle='rgba(30,18,8,.55)';og.lineWidth=w+5;og.stroke();og.strokeStyle=col;og.lineWidth=w;og.stroke();
    const [ax,ay]=ctr(path[path.length-2]),[bx,by]=ctr(path[path.length-1]),an=Math.atan2(by-ay,bx-ax);og.setLineDash([]);og.fillStyle=col;og.beginPath();og.moveTo(bx+Math.cos(an)*12,by+Math.sin(an)*12);og.lineTo(bx+Math.cos(an+2.4)*12,by+Math.sin(an+2.4)*12);og.lineTo(bx+Math.cos(an-2.4)*12,by+Math.sin(an-2.4)*12);og.fill();og.restore()};
- AIV.D=2300;
+ AIV.D=1700;
  AIV.draw=now=>{if(now-(AIV._ld||0)<45)return;AIV._ld=now;
    og.clearRect(0,0,ovC.width,ovC.height);const A=algo==='astar',E=AIV.explored,P=AIV.path,Gh=AIV.ghost,D=AIV.D;
    const pal=A?[[38,198,218],[46,224,113],[255,210,63]]:[[96,165,250],[129,140,248],[192,132,252]];
@@ -3385,7 +3386,7 @@ const AIV={on:false,rec:null,cells:[],explored:[],path:[],ghost:[],kd:null,t0:0,
    if(k<1){for(let i=Math.max(0,n-14);i<n;i++){const c=E[i],X=cx(c)*OS,Y=cy(c)*OS,f=(i-(n-14))/14;og.fillStyle=`rgba(255,255,255,${.35+.6*f})`;rr(X+4,Y+4,OS-8,OS-8,4);og.fill()}
      AIV.cur=E[Math.max(0,n-1)];if(AIV.cur!=null){const X=cx(AIV.cur)*OS,Y=cy(AIV.cur)*OS;og.strokeStyle='#ffffff';og.lineWidth=3;og.strokeRect(X,Y,OS,OS)}}
    else{AIV.cur=null;
-     if(Gh.length>1)line(Gh,A?'#60a5fa':'#2EE071',4,[10,9]);
+     if(Gh.length>1)line(Gh,A?'#f08c2a':'#2EE071',4,[10,9]);
      const m=Math.min(P.length,2+Math.floor((now-AIV.t0-D)/16)),seg=P.slice(0,m);
      if(seg.length>1){og.save();og.shadowColor='rgba(255,210,63,.95)';og.shadowBlur=16;line(seg,'#FFD23F',7);og.restore();
        og.save();og.setLineDash([5,13]);og.lineDashOffset=-(now/35)%18;og.strokeStyle='rgba(255,255,255,.95)';og.lineWidth=2.5;og.lineCap='round';og.beginPath();seg.forEach((c,i)=>{const [x,y]=ctr(c);i?og.lineTo(x,y):og.moveTo(x,y)});og.stroke();og.restore()}
@@ -3406,7 +3407,7 @@ const AIV={on:false,rec:null,cells:[],explored:[],path:[],ghost:[],kd:null,t0:0,
    if(algo==='astar'&&AIV.kd){let acc=0;AIV.gc=P.map((c,i)=>{if(i){const d=AIV.kd[c];acc+=1+(d<5?2*(5-d)*(5-d):0)}return acc})}
    if(!AIV.exits){AIV.exits=[];for(let i=0;i<N;i++)if(exitOf[i])AIV.exits.push(i)}}
  {const ref=AIV.refresh;AIV.refresh=()=>{const pw=AIV.who,pe=AIV.info&&AIV.info.ex,pt=AIV.t0,done=performance.now()-pt>AIV.D;ref();aivG();
-   if(pw&&pw===AIV.who&&AIV.info&&pe===AIV.info.ex&&done)AIV.t0=performance.now()-AIV.D-5000}}
+   if(pw&&pw===AIV.who&&AIV.info&&pe===AIV.info.ex)AIV.t0=done?performance.now()-AIV.D-5000:pt}}
  function aivLive(){const el=document.getElementById('aivLive');if(!el)return;const A=algo==='astar',i=AIV.info;if(!i){el.innerHTML='';return}
    const pr=Math.round((AIV.prog||0)*100),c=AIV.cur;let row;
    if(c!=null&&AIV.gmap){const g=AIV.gmap[c],h=Math.min(...AIV.exits.map(e=>Math.abs(cx(e)-cx(c))+Math.abs(cy(e)-cy(c)))),d=AIV.kd?AIV.kd[c]:9,dg=A&&d<5?2*(5-d)*(5-d):0;
@@ -3419,7 +3420,7 @@ const AIV={on:false,rec:null,cells:[],explored:[],path:[],ghost:[],kd:null,t0:0,
    const bar=(lab,a,b2,lowGood)=>{const mx=Math.max(1,a,b2);return `<div class="br"><span>${lab}</span><div class="bw"><i class="me" style="width:${a/mx*100}%"></i><b>${a}</b></div><div class="bw"><i class="ot" style="width:${b2/mx*100}%"></i><b>${b2}</b></div></div>`};
    let why;if(A){why=(i.onear>i.near||i.oex!==i.ex)?`<b>Why this route?</b> BFS would take Exit ${i.oex} in ${i.os} steps, <b>${i.onear}</b> of them beside the fire. A* takes ${i.steps} steps with <b>${i.near}</b> beside the fire: danger costs more than distance.`:`<b>Why this route?</b> The shortest way to Exit ${i.ex} is already away from the fire, so A* and BFS agree here.`}
    else{why=(i.onear<i.near)?`<b>Why this route?</b> BFS only counts steps: ${i.steps} steps to Exit ${i.ex}, but <b>${i.near}</b> of them are beside the fire. A* would take ${i.os} steps with only <b>${i.onear}</b> beside it.`:`<b>Why this route?</b> The fewest-steps route to Exit ${i.ex} happens to be safe here (${i.near} steps beside the fire).`}
-   lg.innerHTML=`<div class="aivH"><span class="dot"></span><h5>AI Vision · ${A?'A* search':'Breadth-first search'}</h5></div>
+   lg.dataset.alg=A?'a':'b';lg.innerHTML=`<div class="aivH"><span class="dot"></span><h5>AI Vision · ${A?'A* search':'Breadth-first search'}</h5></div>
    <div class="who">Thinking like <b>${AIV.who.name}</b> · knows the PA announcement and what is within 6 steps</div>
    <div class="fx${A?'':' b'}">${A?'f(n) = g(n) + h(n)':'explore ring by ring → first exit wins'}</div>
    <div id="aivLive"></div>
@@ -3475,7 +3476,7 @@ function safeCheck(){if(proFrame.sc>240)return;proFrame.sc=(proFrame.sc||0)+1;co
 function proFrame(now){safeCheck();cineFrame(now);qualFrame(now);document.body.classList.toggle('resOn',!document.getElementById('res').classList.contains('hide'));const live=phase==='run'||phase==='trans'||phase==='done';
   const b=document.getElementById('aivBtn');b.classList.toggle('hide',!live);MINI.el.classList.toggle('hide',!live);
   if(!live&&AIV.on)AIV.toggle(false);
-  if(AIV.on){if((watch!==AIV.who&&watch&&watch.state==='in')||tick-AIV.lastTick>=4||(AIV.who&&AIV.who.state!=='in')){AIV.lastTick=tick;AIV.refresh()}AIV.draw(now)}
+  if(AIV.on){if((watch!==AIV.who&&watch&&watch.state==='in')||tick-AIV.lastTick>=4||tick<AIV.lastTick||(AIV.who&&AIV.who.state!=='in')){AIV.lastTick=tick;AIV.refresh()}AIV.draw(now)}
   if(live)MINI.draw(now);
   document.body.classList.toggle('diorama',live&&!decor.visible&&!controls.enabled)}
 

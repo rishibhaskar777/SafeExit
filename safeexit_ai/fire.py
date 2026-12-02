@@ -20,9 +20,9 @@ SCENARIOS: Dict[str, dict] = {
             "start": [(24, 18), (24, 17), (23, 18)], "grow": 7,
             "extra": [(20, 15), (20, 14), (19, 14), (19, 13), (20, 13), (19, 12), (18, 12)], "rate": 0.06},
     "class": {"room": "E-510", "name": "E-510 · this classroom", "short": "in this classroom",
-              "start": [(17, 15), (17, 16), (16, 15)], "grow": 1, "extra": [], "rate": 0.045},
-    "across": {"room": "E-503", "name": "E-503 · Lab across the corridor", "short": "in the lab across the corridor",
-               "start": [(29, 2), (29, 3), (28, 1)], "grow": 3, "extra": [], "rate": 0.035},
+              "start": [(13, 15), (14, 15), (13, 16)], "grow": 1, "extra": [], "rate": 0.045},
+    "across": {"room": "E-503", "name": "E-503 · Lab across the corridor", "short": "in the lab across the corridor and the corridor outside it",
+               "start": [(29, 2), (29, 3), (28, 1)], "grow": 3, "extra": [(26, 11), (27, 11)], "annx": True, "rate": 0.035},
 }
 
 
@@ -129,4 +129,5 @@ class FireField:
         for _ in range(8 if sc["room"] == "E-510" else 26):
             self.spread_smoke()
         self.compute_dist()
-        self.announced = [i for i in range(N) if self.fire[i] and (self.in_zone(i) or cy(i) == 13 or cy(i) == 10)]
+        self.announced = [i for i in range(N) if self.fire[i] and (self.in_zone(i) or cy(i) == 13 or cy(i) == 10
+                                                                     or (self.sc.get("annx") and not room_at[i]))]

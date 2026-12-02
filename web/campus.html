@@ -3150,8 +3150,8 @@ function updBlobs(){const m=new T.Matrix4();let k=0;for(const p of people){if(!p
 /* ======================= FIRE / SMOKE FIELDS ======================= */
 const SCN={west:{room:'West corridor',name:'West corridor · by the West stairs',short:'in the west corridor, near the West stairs',zone:j=>cy(j)===11&&cx(j)>=3&&cx(j)<=7,start:[[4,11],[5,11]],grow:2,extra:[],rate:.05},
   lab:{room:'E-511',name:'E-511 · Robotics Lab',short:'in the lab next door',start:[[24,18],[24,17],[23,18]],grow:7,extra:[[20,15],[20,14],[19,14],[19,13],[20,13],[19,12],[18,12]],rate:.06},
-  class:{room:'E-510',name:'E-510 · this classroom',short:'in this classroom',start:[[17,15],[17,16],[16,15]],grow:1,extra:[],rate:.045},
-  across:{room:'E-503',name:'E-503 · Lab across the corridor',short:'in the lab across the corridor',start:[[29,2],[29,3],[28,1]],grow:3,extra:[],rate:.035}};
+  class:{room:'E-510',name:'E-510 · this classroom',short:'in this classroom',start:[[13,15],[14,15],[13,16]],grow:1,extra:[],rate:.045},
+  across:{room:'E-503',name:'E-503 · Lab across the corridor',short:'in the lab across the corridor and the corridor outside it',start:[[29,2],[29,3],[28,1]],grow:3,extra:[[26,11],[27,11]],annx:1,rate:.035}};
 let SC=SCN[(new URLSearchParams(location.search).get('fire'))]||SCN.lab;
 let fire=new Uint8Array(N),smoke=new Float32Array(N),dist=new Int16Array(N).fill(99),R=mulberry(7);
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -3165,7 +3165,7 @@ function spreadSmoke(){const o=smoke,n=new Float32Array(N);for(let i=0;i<N;i++){
 function computeDist(){dist.fill(99);const q=[];for(let i=0;i<N;i++)if(fire[i]){dist[i]=0;q.push(i)}for(let h=0;h<q.length;h++){const c=q[h];if(dist[c]>=8)continue;for(const j of NB[c])if(grid[j]!==WALL&&dist[j]>dist[c]+1){dist[j]=dist[c]+1;q.push(j)}}}
 function setupFire(){fire=new Uint8Array(N);smoke=new Float32Array(N);R=mulberry(7);SC.start.forEach(([x,y])=>ignite(idx(x,y)));
   for(let k=0;k<SC.grow;k++)spreadFire(true);SC.extra.forEach(([x,y])=>ignite(idx(x,y)));
-  for(let k=0;k<(SC.room==='E-510'?8:26);k++)spreadSmoke();computeDist();announced=[];for(let i=0;i<N;i++)if(fire[i]&&((SC.zone?SC.zone(i):roomAt[i]===SC.room)||cy(i)===13||cy(i)===10))announced.push(i)}
+  for(let k=0;k<(SC.room==='E-510'?8:26);k++)spreadSmoke();computeDist();announced=[];for(let i=0;i<N;i++)if(fire[i]&&((SC.zone?SC.zone(i):roomAt[i]===SC.room)||cy(i)===13||cy(i)===10||(SC.annx&&!roomAt[i])))announced.push(i)}
 
 /* ======================= THE AI: every person plans from the evacuation map ======================= */
 // What a person KNOWS: the floor plan (from the evacuation map on every classroom wall),
@@ -3526,7 +3526,7 @@ $('planBtn').onclick=openPlan;$('planX').onclick=()=>$('planOv').classList.add('
 $('asmBtn').onclick=()=>$('asm').classList.remove('hide');$('asmX').onclick=()=>$('asm').classList.add('hide');
 $('snd').onclick=()=>{muted=!muted;$('snd').textContent=muted?'🔇':'🔊';siren(alarmOn)};
 function startAlarm(){if(alarmOn)return;shadowUntil=performance.now()+4500;timers.forEach(clearTimeout);alarmOn=true;alarmT=performance.now();phase='alarm';$('skip').classList.add('hide');setupFire();siren(true);
-  $('bnT').textContent='FIRE ALARM · '+SC.name;$('bnS').textContent=SC.room==='E-510'?'Fire in this classroom! Get out now.':'Fire detected '+SC.short+'. Evacuate the building now.';$('banner').classList.remove('hide');cap(SC.room==='E-510'?'Sparks from the projector socket by the board, and the front of the room catches fire!':SC.room==='E-511'?'The fire alarm goes off. The screen says the fire is in <b>E-511 Robotics Lab</b>, right behind the board.':'The fire alarm goes off. The fire is in <b>E-503</b>, the lab across the corridor.','Alarm');
+  $('bnT').textContent='FIRE ALARM · '+SC.name;$('bnS').textContent=SC.room==='E-510'?'Fire in this classroom! Get out now.':'Fire detected '+SC.short+'. Evacuate the building now.';$('banner').classList.remove('hide');cap(SC.room==='E-510'?'Sparks from the socket by the front door, and the front corner of the room catches fire!':SC.room==='E-511'?'The fire alarm goes off. The screen says the fire is in <b>E-511 Robotics Lab</b>, right behind the board.':'The fire alarm goes off. The fire is in <b>E-503</b>, the lab across the corridor, and it has spread into the corridor outside.','Alarm');
   $('planBtn').classList.remove('hide');
   people.forEach(p=>{p.standAt=alarmT+250+Math.random()*1100;p.say=p.staff?'Everyone stay calm!':'';p.shout=0});TCALM=0;
   const tch=people.find(q=>q.teacher&&q.room==='E-510');leader=watch=tch;

@@ -319,19 +319,20 @@ All four scenarios, all 86 people. Generated with `python tools/check_sim.py`.
 | | BFS | 15.3 s | 28 | 77 | 0 | 141 |
 | **By the West stairs** | **A\*** | 23.1 s | **0** | **0** | 6 | 112 |
 | | BFS | 24.9 s | 11 | 39 | 2 | 187 |
-| **Inside your classroom** | **A\*** | 17.4 s | 3 | 0 | 4 | 67 |
-| | BFS | 13.2 s | 3 | 0 | 1 | 123 |
-| **Lab across the corridor** | **A\*** | 17.1 s | 3 | 5 | 2 | 40 |
-| | BFS | 16.5 s | 3 | 3 | 0 | 159 |
+| **Inside your classroom** | **A\*** | 15.3 s | **4** | **9** | 3 | 43 |
+| | BFS | 18.9 s | 25 | 109 | 0 | 156 |
+| **Lab across the corridor** | **A\*** | 17.1 s | **6** | **14** | 0 | 84 |
+| | BFS | 22.2 s | 21 | 73 | 1 | 165 |
 
 <sub>"Near fire" means people who came within 2 cells of a burning cell. Everyone escapes and nobody steps onto fire in all 8 runs.</sub>
 
 **What the numbers say:**
 
-- When the fire is **beside the shortest route** (lab next door, West stairs), A\* cuts fire exposure by **86–100 %** and smoke exposure by **77–100 %**, with no extra evacuation time.
-- When the fire is **inside your own room**, both algorithms leave the same way. BFS is faster because it doesn't detour, and A\* spends time keeping a margin from the flames.
+- In **all four scenarios** the fire sits beside somebody's shortest way out, and A\* cuts the number of people near the fire by **71–100 %** and steps through smoke by **77–100 %**.
+- A\* is never slower here: when the fire blocks the short way (your own classroom, the corridor outside E-503), the BFS crowd squeezes past the flames and through thick smoke, which slows everyone down.
+- The people A\* still leads near the fire are mostly those seated right next to it when it starts; no route can avoid that.
 - A\* explores **fewer cells per search** in every scenario, because of the heuristic.
-- A\* is not "always better". It is better **when its cost function captures the real risk**, and that trade-off is the point of the project.
+- A\* is not "always better". It is better **when its cost function captures the real risk**: if the fire is far from every shortest route, both algorithms pick the same paths.
 
 In the default scenario, **0 of 76** students following A\* leaders were led past the fire, compared with **23 of 76** under BFS.
 

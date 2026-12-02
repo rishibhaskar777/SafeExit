@@ -52,7 +52,7 @@ class TestSimulation(unittest.TestCase):
     """The whole evacuation: every scenario with both algorithms."""
 
     REFERENCE = {("lab", "astar"): (49, 4), ("lab", "bfs"): (51, 28), ("west", "astar"): (77, 0), ("west", "bfs"): (83, 11),
-                 ("class", "astar"): (58, 3), ("class", "bfs"): (44, 3), ("across", "astar"): (57, 3), ("across", "bfs"): (55, 3)}
+                 ("class", "astar"): (51, 4), ("class", "bfs"): (63, 25), ("across", "astar"): (57, 6), ("across", "bfs"): (74, 21)}
 
     @staticmethod
     def run_once(scn, algo):

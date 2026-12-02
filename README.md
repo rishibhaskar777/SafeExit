@@ -14,6 +14,12 @@ A fire breaks out during a lecture on the 5th floor of a college block. Teachers
 ![Three.js](https://img.shields.io/badge/3D-Three.js%20r147-000000?logo=three.js)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
+<sub><b>KIET Group of Institutions · CA205B AI and Its Applications · AI Exhibition 2026</b></sub>
+
+<img src="docs/img/campus-hero.jpg" alt="SafeExit campus edition with AI Vision: the BFS search, the chosen route past the fire and the A* alternative" width="100%">
+
+<sub><b>AI Vision</b> in the campus edition: the cells BFS explored, its route to Exit C past the fire (gold), the route A\* would take instead (dashed) and the reason, in plain words.</sub>
+
 <img src="docs/img/evacuation.gif" alt="The same fire, evacuated with A* (left) and BFS (right)" width="100%">
 
 <sub>The same building, fire and people. The <b>only</b> difference is the planner. Under BFS, a queue of students forms along the burning lab wall (30 people come near the fire). Under A\*, they route around it.</sub>
@@ -25,19 +31,20 @@ A fire breaks out during a lecture on the 5th floor of a college block. Teachers
 ## Contents
 
 1. [Quick start](#quick-start)
-2. [Campus edition (exhibition)](#campus-edition-exhibition)
-3. [Classic edition: what you will see](#classic-edition-what-you-will-see)
-4. [The problem as an AI problem](#the-problem-as-an-ai-problem)
-5. [BFS vs A\*, explained](#bfs-vs-a-explained)
-6. [The agents](#the-agents)
-7. [The environment: building, fire and smoke](#the-environment-building-fire-and-smoke)
-8. [Architecture](#architecture)
-9. [Results](#results)
-10. [Testing and reproducibility](#testing-and-reproducibility)
-11. [Configuration](#configuration)
-12. [Project structure](#project-structure)
-13. [Assumptions and limitations](#assumptions-and-limitations)
-14. [Team](#team)
+2. [At the exhibition: 3-minute demo](#at-the-exhibition-3-minute-demo)
+3. [Campus edition (exhibition)](#campus-edition-exhibition)
+4. [Classic edition: what you will see](#classic-edition-what-you-will-see)
+5. [The problem as an AI problem](#the-problem-as-an-ai-problem)
+6. [BFS vs A\*, explained](#bfs-vs-a-explained)
+7. [The agents](#the-agents)
+8. [The environment: building, fire and smoke](#the-environment-building-fire-and-smoke)
+9. [Architecture](#architecture)
+10. [Results](#results)
+11. [Testing and reproducibility](#testing-and-reproducibility)
+12. [Configuration](#configuration)
+13. [Project structure](#project-structure)
+14. [Assumptions and limitations](#assumptions-and-limitations)
+15. [Team](#team)
 
 ---
 
@@ -63,20 +70,47 @@ No Python on the machine? Double-click **`web/campus.html`**. It is one self-con
 
 ---
 
+## At the exhibition: 3-minute demo
+
+Run `python safeexit.py` (or double-click `run_windows.bat`) and press **F11** for full screen.
+
+| Step | What to do | What to say |
+|---|---|---|
+| 1 | Pick **The lab next door** and press **Enter the classroom**. | "A normal lecture in room E-510 of Block E. 86 people on the floor, each one is an independent agent." |
+| 2 | Let the lecture run (or press **Skip to alarm**). | "Dr. Sharma is teaching exactly what we built: BFS explores level by level, A\* adds a heuristic, f(n) = g(n) + h(n)." |
+| 3 | The alarm rings. | "Students panic: some freeze, some follow the crowd, some head for their usual stairs. Nobody gets magic arrows." |
+| 4 | Choose **Lead with BFS**. | "In a real fire the teacher decides. Every teacher and marshal now plans with BFS: the fewest steps." |
+| 5 | Press **AI Vision** (or **V**). | "This is the AI thinking: the cells it explored, the route it picked, and why. BFS walks the class past the fire." |
+| 6 | When it finishes, press **Now try A\***. | "Same building, same fire, same people. A\* weighs danger, so the queue moves away from the flames." |
+| 7 | Show the results table. | "Both clear the floor in about 15 seconds, but with BFS 28 people pass the fire, with A\* only 4." |
+
+**Controls:** drag to rotate, scroll to zoom, tap a person to watch them, **1×/2×** for speed, **V** for AI Vision, **Evacuation plan** for the floor map, **Assumptions** for the model's limits.
+
+**Key numbers (fire in the lab next door):**
+
+| | A\* | BFS |
+|---|---|---|
+| Time to clear the floor | 15.3 s | 15.6 s |
+| People who passed near the fire | **4** | **28** |
+| Steps taken through smoke | 18 | 79 |
+
+---
+
 ## Campus edition (exhibition)
 
-A cozy 3D game version of the same evacuation. Chibi students attend a lecture in Block E, inside a walled KIET campus with other blocks, roads, parking and sports courts. Then the fire alarm goes off.
+A cozy 3D game version of the same evacuation, built for the exhibition. Chibi students attend a lecture in Block E, inside a walled KIET campus with other blocks, roads, parking, a football ground and a basketball court. Then the fire alarm goes off.
 
 | | |
 |---|---|
-| ![The campus](docs/img/campus-1-campus.jpg) | **1. The campus.** Block E inside a tall boundary wall with the main gate, other college blocks, parking, a football ground and a basketball court. The clocks show the real time of day. |
+| ![The campus](docs/img/campus-1-campus.jpg) | **1. The campus.** Block E inside a tall boundary wall with the main gate, two more college blocks, parking and sports grounds. The clocks show the real time of day. |
 | ![Lecture in E-510](docs/img/campus-2-class.jpg) | **2. Lecture in progress.** Dr. Sharma teaches search algorithms in E-510. Teachers in every classroom walk along the board, write on it and turn back to their class. |
-| ![Panic](docs/img/campus-3-panic.jpg) | **3. The alarm.** Students jump up and shout: *"Fire!!", "Where is the exit?!"* Nobody knows which way is safe. |
+| ![Panic](docs/img/campus-3-panic.jpg) | **3. The alarm.** Students jump up and shout: *"Fire!!", "Where is the exit?!", "My bag!"* Nobody knows which way is safe. |
 | ![The teacher chooses](docs/img/campus-4-teacher.jpg) | **4. The teacher takes charge.** *"Don't panic! Students, follow me!"* You play the teacher and choose how the escape route is planned: **Lead with A\*** or **Lead with BFS**. Every teacher and marshal on the floor uses the same method. |
-| ![Evacuation with AI Vision](docs/img/campus-5-evacuation.jpg) | **5. The teacher leads.** The teacher runs to the door first and the class follows. Marshals point the way at the junctions. **AI Vision** (press V) flies the camera overhead and replays the search live: cells light up in the order the planner explores them, the panel streams g, h and f for the cell being checked, the chosen route is drawn with its g/h/f labels and the heuristic line, and an A\* vs BFS panel explains in plain words why this route was chosen. |
-| ![Results](docs/img/campus-6-results.jpg) | **6. Results.** Time to clear the floor, steps through smoke and people who came near the fire, A\* and BFS side by side. Then replay, try the other algorithm or move the fire. |
+| ![The teacher leads](docs/img/campus-5-evacuation.jpg) | **5. The teacher leads.** The teacher runs to the door first and the class follows. Marshals point the way at the junctions, the live-decisions feed explains every choice. |
+| ![AI Vision](docs/img/campus-7-aivision.jpg) | **6. AI Vision.** The camera flies overhead and the search replays live: cells light up in the order the planner explores them, the panel streams g, h and f for the cell being checked, the chosen route is drawn with g/h/f labels and the heuristic line, and a panel explains in plain words why this route was chosen. |
+| ![Results](docs/img/campus-6-results.jpg) | **7. Results.** Time to clear the floor, steps through smoke and people who came near the fire, A\* and BFS side by side. Replay, switch algorithm or move the fire. |
 
-The campus edition runs its own copy of the agent model and the A\* / BFS planners in the browser (JavaScript), so it works from a single file without a server, and it is light enough for an ordinary laptop. Typical run with the fire in the lab next door: **A\*** clears the floor in 15.3 s with 4 people near the fire, **BFS** in 15.6 s with 28.
+The campus edition runs its own copy of the agent model and the A\* / BFS planners in the browser (JavaScript), so it works from a single file without a server, and it is light enough for an ordinary laptop.
 
 ---
 
